@@ -1,8 +1,11 @@
 """Black-box examples and boundary checks. Run from demo/ with unittest."""
 
+import hashlib
 import json
+import os
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -74,6 +77,75 @@ class HandoffTests(unittest.TestCase):
     def test_changed_cut(self):
         self.report["cut"] = "another-scope"
         self.assertEqual(self.statuses(), {"cut": "MISMATCH"})
+
+    def test_changed_cut_and_ids_require_scope_reconciliation_first(self):
+        self.scope["cut"] = "routes-8"
+        self.scope["checks"].pop("offline")
+        self.assertEqual(self.statuses(), {"cut": "MISMATCH"})
+
+    def test_changed_behavior_under_same_cut(self):
+        self.scope["checks"]["offline"] = "Saved routes work offline after reboot."
+        self.assertEqual(self.statuses(), {"scope": "MISMATCH"})
+
+    def test_reordering_does_not_change_scope(self):
+        self.scope["checks"] = dict(reversed(self.scope["checks"].items()))
+        self.assertEqual(check.scope_digest(self.scope), self.report["scope_sha256"])
+
+    def test_removed_behavior_and_observation_cannot_shrink_scope(self):
+        del self.scope["checks"]["offline"]
+        del self.items["offline"]
+        self.assertEqual(self.statuses(), {"scope": "MISMATCH"})
+
+    def test_unbound_report_is_invalid(self):
+        del self.report["scope_sha256"]
+        with self.assertRaises(ValueError):
+            self.statuses()
+
+    def test_digest_command_matches_recorded_scope(self):
+        digest = subprocess.check_output(
+            [
+                sys.executable,
+                str(SCRIPT / "check.py"),
+                "--scope-digest",
+                str(EXAMPLES / "accepted.json"),
+            ],
+            text=True,
+        ).strip()
+        self.assertEqual(digest, self.report["scope_sha256"])
+
+    def test_stale_observation_comes_from_41(self):
+        old = check.read_json(EXAMPLES / "review-42.json")
+        earlier = (EXAMPLES / "build-41.txt").read_bytes()
+        self.assertEqual(
+            hashlib.sha256(earlier).hexdigest(),
+            old["observations"]["offline"]["sha256"],
+        )
+
+    def test_structural_coverage_is_not_semantic_approval(self):
+        result = self.cli("43-b", "build-43.txt")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("Wi-Fi enabled", result.stdout)
+
+    def test_redirected_output_is_utf8_even_with_legacy_encoding(self):
+        note = "S\u00e3o Paulo \u2192 Centro"
+        self.items["restore"]["note"] = note
+        with tempfile.TemporaryDirectory() as folder:
+            report = Path(folder) / "report.json"
+            report.write_text(json.dumps(self.report), encoding="utf-8")
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT / "check.py"),
+                    str(EXAMPLES / "accepted.json"),
+                    str(report),
+                    str(EXAMPLES / "build-43.txt"),
+                ],
+                capture_output=True,
+                check=False,
+                env={**os.environ, "PYTHONIOENCODING": "cp1252"},
+            )
+        self.assertEqual(result.returncode, 0)
+        self.assertIn(note, result.stdout.decode("utf-8"))
 
     def test_empty_scope(self):
         self.scope["checks"] = {}

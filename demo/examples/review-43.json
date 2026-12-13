@@ -1,5 +1,6 @@
 {
   "cut": "routes-7",
+  "scope_sha256": "07d4ceb68380719a7ffa441fe70f8641d34ebe7334a589865b7656e1d1ce5b53",
   "revision": "demo-43",
   "observations": {
     "restore": {
@@ -10,7 +11,7 @@
     "offline": {
       "sha256": "1948a75752a25e95d9ff33a0021d53eed12487715ba42c6e2c99bb409fcfad8c",
       "result": "pass",
-      "note": "The route opened from the cache with networking off."
+      "note": "With airplane mode on and Wi-Fi off, Central to Harbor opened from the cache."
     }
   }
 }

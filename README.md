@@ -4,11 +4,11 @@
 
 I build Android tools and conversational agents. When two tasks run in parallel, one can finish with a passing test while the other produces the build that goes out. The interesting question is whether those test results still describe the file in my hand.
 
-[Try the example](#try-it-in-a-minute) · [Read the field notes](field-notes.md) · [Inspect the skill](demo/skills/check-handoff/SKILL.md) · [Review the tests](demo/tests/test_handoff.py)
+[Run the demo](#try-it-in-a-minute) · [Meet the roles](orchestration.md) · [See the agent evaluations](demo/evaluations.md) · [Read the field notes](field-notes.md)
 
 ## One feature, two builds
 
-Imagine a transit app. We agreed that saved routes must survive an update and open offline. An agent builds version 42 and hands me two passing observations. One of them came from version 41.
+Imagine a transit app. We agreed that saved routes must survive an update and open in airplane mode. An agent builds version 42 and hands me two passing observations. One of them came from [build 41](demo/examples/build-41.txt).
 
 | Accepted behavior | Build 42 | Build 43 |
 | --- | --- | --- |
@@ -45,25 +45,30 @@ python -m unittest discover -s tests -v
 
 The second report returns `COVERED` and exit code 0. Swap in `build-42.txt` while keeping the report for 43. Both observations become stale.
 
+**Can a passing report still fall short?** Try [a second report for build 43](demo/examples/review-43-b.json). It has the right hashes, yet the tester used Wi-Fi. [See what the reviewers caught](demo/evaluations.md).
+
 [Explore the data format and try the agent prompt →](demo/README.md)
 
 ## How I work with agents
 
 ```mermaid
 flowchart TD
-    A["Name the behavior a user should see"] --> B["Agree on scope and an observable check"]
-    B --> C["Build the change"]
-    B --> D["Prepare an independent check"]
-    C --> E["Identify the candidate file"]
-    D --> F["Check the candidate"]
-    E --> F
-    F --> G{"What did we learn?"}
-    G -->|Wrong behavior| C
-    G -->|Missing evidence| F
-    G -->|Covered| H["Human review and release decision"]
+    A["Owner agrees on the behavior"] --> B["Lead records the scope and assigns work"]
+    B --> C["Builder produces a candidate"]
+    B --> D["Independent reviewer prepares a check"]
+    C --> E["Match the scope, file and observations"]
+    D --> E
+    E --> F{"Reviewer reads the evidence"}
+    F -->|Behavior failed| C
+    F -->|Evidence missing| G["Save progress and request the missing check"]
+    G -->|Resume on the same file| E
+    F -->|Scope changed| A
+    F -->|Covered| H["Owner decides whether to release"]
 ```
 
-I keep the acceptance list separate from the agent's report. That way a feature cannot quietly disappear when someone rewrites the report. If we agree to remove a feature, we update the scope explicitly.
+I keep the acceptance list separate from the agent's report. The [checker](demo/skills/check-handoff/scripts/check.py) compares the report's scope digest with the agreed requirements, then matches each observation to the candidate bytes. The [review skill](demo/skills/check-handoff/SKILL.md) asks whether the test conditions actually match the claim.
+
+The diagram shows where parallel work helps. A single reviewer can handle a small change. The [capability catalog and worked handoff](orchestration.md) explain when I split work and what a new session needs to resume it.
 
 | Stage | Question I ask | What I want back |
 | --- | --- | --- |

@@ -1,5 +1,6 @@
 {
   "cut": "routes-7",
+  "scope_sha256": "07d4ceb68380719a7ffa441fe70f8641d34ebe7334a589865b7656e1d1ce5b53",
   "revision": "demo-42",
   "observations": {
     "restore": {
@@ -8,9 +9,9 @@
       "note": "The Central to Harbor route remained after the update."
     },
     "offline": {
-      "sha256": "bf2a741134cf6c0694e7dd5d09d8ddb8b45f989ab950bca6a0bdd8789bd05ddd",
+      "sha256": "c187fd63a21c5e0c354d7c4544ed77038f03dce85fc2117436cd007387c64243",
       "result": "pass",
-      "note": "Build 41 displayed the cached route with networking off."
+      "note": "Build 41 displayed Central to Harbor with airplane mode on and Wi-Fi off."
     }
   }
 }

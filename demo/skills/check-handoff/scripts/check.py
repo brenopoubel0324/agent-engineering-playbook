@@ -31,22 +31,45 @@ def require_text(value, label):
         raise ValueError(f"{label} must be nonempty, printable text")
 
 
-def review(scope, report, digest):
+def scope_digest(scope):
+    """Bind a report to the cut, IDs and wording, independent of JSON layout."""
     require_fields(scope, ("cut", "checks"), "scope")
-    require_fields(report, ("cut", "revision", "observations"), "report")
     require_text(scope["cut"], "scope cut")
-    require_text(report["cut"], "report cut")
-    require_text(report["revision"], "revision")
-    checks, observations = scope["checks"], report["observations"]
+    checks = scope["checks"]
     if not isinstance(checks, dict) or not checks:
         raise ValueError("checks must be a nonempty object")
+    for name, behavior in checks.items():
+        require_text(name, "check ID")
+        require_text(behavior, "behavior")
+    canonical = json.dumps(
+        scope, sort_keys=True, ensure_ascii=False, separators=(",", ":")
+    )
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def review(scope, report, digest):
+    expected = scope_digest(scope)
+    require_fields(
+        report, ("cut", "scope_sha256", "revision", "observations"), "report"
+    )
+    require_text(report["cut"], "report cut")
+    require_text(report["revision"], "revision")
+    require_text(report["scope_sha256"], "scope_sha256")
+    if not re.fullmatch(r"[a-f0-9]{64}", report["scope_sha256"]):
+        raise ValueError("scope_sha256 needs a lowercase SHA-256 digest")
+    if scope["cut"] != report["cut"]:
+        return [("cut", "MISMATCH", f"Expected {scope['cut']}, got {report['cut']}")]
+    if expected != report["scope_sha256"]:
+        return [
+            ("scope", "MISMATCH", "Accepted behaviors differ from the report scope.")
+        ]
+
+    checks, observations = scope["checks"], report["observations"]
     if not isinstance(observations, dict) or observations.keys() - checks.keys():
         raise ValueError("observations must map known check IDs to evidence")
 
     rows = []
     for name, behavior in checks.items():
-        require_text(name, "check ID")
-        require_text(behavior, "behavior")
         if name not in observations:
             rows.append((name, "MISSING", behavior))
             continue
@@ -63,18 +86,27 @@ def review(scope, report, digest):
         else:
             rows.append((name, item["result"].upper(), item["note"]))
 
-    if scope["cut"] != report["cut"]:
-        return [("cut", "MISMATCH", f"Expected {scope['cut']}, got {report['cut']}")]
     return rows
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    for field in ("scope", "report", "artifact"):
-        parser.add_argument(field, type=Path)
+    parser.add_argument(
+        "--scope-digest", action="store_true", help="print the scope hash only"
+    )
+    parser.add_argument("scope", type=Path)
+    parser.add_argument("report", type=Path, nargs="?")
+    parser.add_argument("artifact", type=Path, nargs="?")
     paths = parser.parse_args(argv)
+    if paths.scope_digest and (paths.report or paths.artifact):
+        parser.error("--scope-digest accepts only a scope file")
+    if not paths.scope_digest and not (paths.report and paths.artifact):
+        parser.error("provide a scope, report and artifact")
     try:
         scope = read_json(paths.scope)
+        if paths.scope_digest:
+            print(scope_digest(scope))
+            return 0
         report = read_json(paths.report)
         with paths.artifact.open("rb") as stream:
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
@@ -94,4 +126,7 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     sys.exit(main())
