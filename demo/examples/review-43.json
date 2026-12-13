@@ -1,0 +1,16 @@
+{
+  "cut": "routes-7",
+  "revision": "demo-43",
+  "observations": {
+    "restore": {
+      "sha256": "1948a75752a25e95d9ff33a0021d53eed12487715ba42c6e2c99bb409fcfad8c",
+      "result": "pass",
+      "note": "The Central to Harbor route remained after the update."
+    },
+    "offline": {
+      "sha256": "1948a75752a25e95d9ff33a0021d53eed12487715ba42c6e2c99bb409fcfad8c",
+      "result": "pass",
+      "note": "The route opened from the cache with networking off."
+    }
+  }
+}

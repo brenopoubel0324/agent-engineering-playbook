@@ -1,0 +1,7 @@
+{
+  "cut": "routes-7",
+  "checks": {
+    "restore": "Saved routes survive an app update.",
+    "offline": "A saved route opens in airplane mode."
+  }
+}

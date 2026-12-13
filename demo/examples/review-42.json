@@ -1,0 +1,16 @@
+{
+  "cut": "routes-7",
+  "revision": "demo-42",
+  "observations": {
+    "restore": {
+      "sha256": "b9750b950ea4b911cddcd3e7efb5bfca75ff742b43051c65aa1b320277e2d10d",
+      "result": "pass",
+      "note": "The Central to Harbor route remained after the update."
+    },
+    "offline": {
+      "sha256": "bf2a741134cf6c0694e7dd5d09d8ddb8b45f989ab950bca6a0bdd8789bd05ddd",
+      "result": "pass",
+      "note": "Build 41 displayed the cached route with networking off."
+    }
+  }
+}

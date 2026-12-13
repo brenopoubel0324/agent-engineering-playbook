@@ -1,0 +1,4 @@
+interface:
+  display_name: "Check Handoff"
+  short_description: "Check which accepted changes have evidence for this build"
+  default_prompt: "Use $check-handoff to review the evidence for a candidate build."
