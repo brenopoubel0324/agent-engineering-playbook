@@ -7,6 +7,7 @@ Run these commands **inside the demo directory** with Python 3.11 or later. The 
 ```sh
 python decisions.py
 python decisions.py recovery
+python decisions.py recovery --conflict
 python decisions.py battery
 python decisions.py capacity --free 36
 python decisions.py capacity --free 38
@@ -15,15 +16,21 @@ python -m unittest discover -s tests -v
 
 | Experiment | What to look for | Change one input |
 | --- | --- | --- |
-| Recovery | The caller times out at tick 5. The original reply arrives at tick 6. Its replay at tick 7 leaves one result. | In a local copy, replace the second reply with different text. The inbox holds the conflict and keeps the first reply. |
+| Recovery | The caller times out at tick 5. The original reply arrives at tick 6. Its replay at tick 7 leaves one result. | Use `--conflict` to inject a different reply, replay the original and then record an explicit choice. Neither reply is available while the conflict is open. |
 | Battery | Each two-hour interval loses 24 mAh. Both average 12 mA. Energy remains unknown. | In a local copy, replace `Interval(2,` with `Interval(1 if label == 'A' else 2,`. At the same charge loss its average rises to 24 mA. |
 | Capacity | With 36 GiB free the first job waits. At 38 GiB it fits and reserves 8 GiB. | Try 40 GiB to see both a workspace conflict and a device conflict. |
 
+[Try it in the browser](https://brenopoubel0324.github.io/agent-engineering-playbook/). Choose **Send a conflicting reply** and select A or B to reconcile. Changing the inputs starts a fresh scenario. No history is stored between sessions.
+
 The recovery model assumes one logical operation per task and revision in one process. A simulated timeout keeps that operation pending even if the caller changes the attempt number. Real systems need durable records, authenticated responses and coordination across workers and restarts.
 
-The battery example assumes one uninterrupted discharge interval and one tracked lock. The optional pair of energy readings uses nWh. An absent counter stays unknown. The scheduler models a single wave in input order on one volume. It checks a disk margin and exclusive workspaces and devices. It cannot predict CPU load or enforce a machine-wide reservation.
+The battery example assumes one uninterrupted discharge interval and one tracked lock. The optional pair of energy readings uses nWh. An absent counter stays unknown. The scheduler models a single wave in input order on one volume. It checks a disk margin and exclusive workspaces and devices. Only explicitly read-only jobs with a zero reservation bypass the disk margin. They still respect resource locks. It cannot predict CPU load or enforce a machine-wide reservation.
 
 [Inspect the boundary tests](tests/test_decisions.py) · [Read the cases](../engineering-cases.md)
+
+## Automated checks
+
+The [test workflow](../.github/workflows/test.yml) runs Python on Linux and Windows. From the repository root, run `node demo/tests/browser.cjs` with Node 20+ and Python on PATH to compare the [browser rules](../docs/engine.js) with Python across 244 scheduling and 196 battery inputs. It also checks the recovery rules. These tests cover the logic, not browser rendering.
 
 ## Check Handoff
 

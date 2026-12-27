@@ -6,6 +6,10 @@ I build Android tools and conversational agents. When two tasks run in parallel,
 
 [Run the demo](#try-it-in-a-minute) · [Meet the roles](orchestration.md) · [See the agent evaluations](demo/evaluations.md) · [Read the field notes](field-notes.md)
 
+[Open the interactive Decision lab](https://brenopoubel0324.github.io/agent-engineering-playbook/) · [![Offline tests](https://github.com/brenopoubel0324/agent-engineering-playbook/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/brenopoubel0324/agent-engineering-playbook/actions/workflows/test.yml)
+
+Try a conflicting reply, change the length of a discharge interval or set free space to zero. Each scenario runs locally in the browser with synthetic data.
+
 ## Run three simulations offline
 
 From the repository root, use Python 3.11 or later. The examples use synthetic inputs and the standard library.

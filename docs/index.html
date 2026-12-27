@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore how a late reply, a battery measurement and a busy build machine change an engineering decision.">
+<title>Decision lab · Breno Poubel</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="engine.js"></script>
+<script defer src="ui.js"></script>
+</head>
+<body>
+<header><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#162f39"/><path d="M9 8v16m0-7c10 0 14-1 14-9" fill="none" stroke="#8aeac8" stroke-width="2"/><g fill="#8aeac8"><circle cx="9" cy="8" r="3"/><circle cx="9" cy="24" r="3"/><circle cx="23" cy="8" r="3"/></g></svg>Breno Poubel</div><a href="https://github.com/brenopoubel0324/agent-engineering-playbook">GitHub ↗</a></header>
+<main>
+<p class="kicker">Agent Engineering Playbook</p>
+<h1>Decision lab</h1>
+<p class="intro">Change one input and see what the evidence supports.</p>
+<nav aria-label="Choose a simulation">
+<button data-case="recovery">01 &nbsp; Late replies</button>
+<button data-case="battery">02 &nbsp; Battery</button>
+<button data-case="capacity">03 &nbsp; Build queue</button>
+</nav>
+<section id="experiment" aria-labelledby="title">
+<div class="controls">
+<h2 id="title"></h2><div id="inputs"></div>
+<button id="reset">↺ &nbsp; Reset example</button>
+</div>
+<div class="monitor">
+<div class="caption"><span id="label"></span><span class="tag">Simulation</span></div>
+<div id="chart"></div>
+<div role="status" aria-live="polite" aria-atomic="true" id="result"></div>
+<div id="resolve" hidden><button data-pick="A">Keep reply A</button><button data-pick="B">Keep reply B</button></div>
+</div>
+</section>
+<footer><span>Synthetic data · Runs in your browser · No API calls</span><div><a id="notes">Read the case ↗</a> &nbsp; <a href="https://github.com/brenopoubel0324/agent-engineering-playbook/blob/main/demo/decisions.py">Python source ↗</a></div></footer>
+<noscript>Enable JavaScript to run the simulations or open the Python source.</noscript>
+</main>
+</body></html>

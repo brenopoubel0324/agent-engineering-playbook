@@ -32,10 +32,28 @@ class RecoveryTests(unittest.TestCase):
         self.assertIn("RECOVERED", self.inbox.receive(self.first, "a"))
         self.assertIn("DUPLICATE", self.inbox.receive(self.first, "a"))
         self.assertIn("HOLD", self.inbox.receive(self.first, "b"))
+        self.assertNotIn(self.first, self.inbox.results)
+        self.assertIn("HOLD", self.inbox.receive(self.first, "a"))
+        self.assertFalse(self.inbox.start(Attempt("review", "build-43", 2)))
+        with self.assertRaises(ValueError):
+            self.inbox.reconcile(self.first, "unknown")
+        self.assertIn(self.first, self.inbox.conflicts)
+        self.inbox.reconcile(self.first, "a")
+        self.assertEqual(len(self.inbox.resolutions), 1)
+        self.assertFalse(self.inbox.conflicts)
         self.inbox.timeout(self.first)
         self.assertFalse(self.inbox.start(self.first))
         self.assertFalse(self.inbox.pending)
         self.assertEqual(self.inbox.results, {self.first: "a"})
+
+
+    def test_new_disagreement_reopens_hold(self):
+        self.inbox.receive(self.first, "a")
+        self.inbox.receive(self.first, "b")
+        self.inbox.reconcile(self.first, "b")
+        self.assertEqual(self.inbox.results[self.first], "b")
+        self.assertIn("HOLD", self.inbox.receive(self.first, "a"))
+        self.assertNotIn(self.first, self.inbox.results)
 
 
 class MeasurementTests(unittest.TestCase):
@@ -71,6 +89,17 @@ class CapacityTests(unittest.TestCase):
                 Job("test", 1, "other", "phone"), Job("read", 0)]
         self.assertEqual([x[1] for x in schedule(jobs, 33, 30)],
                          ["ADMIT", "WAIT: workspace busy", "WAIT: device busy", "ADMIT"])
+
+    def test_only_explicit_reads_can_bypass_margin(self):
+        jobs = [Job("writer", 0), Job("reader", 0, read_only=True)]
+        self.assertEqual(list(schedule(jobs, 29, 30)),
+                         [("writer", "WAIT: disk margin", 29), ("reader", "ADMIT", 29)])
+
+    def test_read_only_respects_locks_and_requires_zero_reservation(self):
+        jobs = [Job("a", 0, "app", read_only=True), Job("b", 0, "app", read_only=True)]
+        self.assertEqual(list(schedule(jobs, 0, 30))[-1][1], "WAIT: workspace busy")
+        with self.assertRaises(ValueError):
+            list(schedule([Job("bad", 1, read_only=True)], 50, 30))
 
     def test_negative_peak_rejected(self):
         with self.assertRaises(ValueError):

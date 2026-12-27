@@ -17,7 +17,7 @@ flowchart TD
     B -->|Confirmed unsent| F[Check scope and budget before retrying]
 ```
 
-**Reproduce the decision** · Run `python demo/decisions.py recovery` from the repository root. A simulated caller tries to start a second attempt while the first is uncertain. The [inbox](demo/decisions.py) refuses it and accepts the late response once. The timeline is fictional.
+**Reproduce the decision** · Run `python demo/decisions.py recovery` from the repository root. A simulated caller tries to start a second attempt while the first is uncertain. The [inbox](demo/decisions.py) refuses it and accepts the late response once. The timeline is fictional. Run `python demo/decisions.py recovery --conflict` to see a conflicting result remove the first response from circulation. Replaying it cannot clear the hold. The example records a choice between the two observed replies.
 
 ### How I split the work
 
@@ -87,6 +87,6 @@ I reuse CI results when the revision, artifact and conditions cover the behavior
 
 **Try the capacity check** · The [PowerShell example](https://github.com/brenopoubel0324/windows-disk-space-playbook#comece-pela-verifica%C3%A7%C3%A3o) uses a 30 GiB margin and an 8 GiB peak. With 36 GiB free, the job would leave 28 GiB. I would defer or move that job and continue independent review. At 38 GiB the example meets the disk threshold. CPU, memory and competing work still matter.
 
-**Try the scheduler** · Compare `python demo/decisions.py capacity --free 36` with `python demo/decisions.py capacity --free 40`. A waiting job reserves nothing. The simulation allows independent workspaces on one volume. The linked Windows playbook applies a stricter rule to managed runs on the same volume.
+**Try the scheduler** · Compare `python demo/decisions.py capacity --free 36` with `python demo/decisions.py capacity --free 40`. A waiting job reserves nothing. Try `--free 29` to see a read-only review proceed below the margin while disk-writing jobs wait. The simulation allows independent workspaces on one volume. The linked Windows playbook applies a stricter rule to managed runs on the same volume.
 
 [Back to the playbook](README.md) · [How I assign work](orchestration.md)
