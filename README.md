@@ -6,12 +6,22 @@ I build Android tools and conversational agents. When two tasks run in parallel,
 
 [Run the demo](#try-it-in-a-minute) · [Meet the roles](orchestration.md) · [See the agent evaluations](demo/evaluations.md) · [Read the field notes](field-notes.md)
 
-## Three decisions from my projects
+## Run three simulations offline
+
+From the repository root, use Python 3.11 or later. The examples use synthetic inputs and the standard library.
+
+```sh
+python demo/decisions.py
+```
+
+Look for one simulated send despite a timeout, two identical discharge currents with different wake-lock times, and a review that can proceed while other jobs wait.
+
+[Change the inputs](demo/README.md#decision-simulations) · [Choose a model](engineering-cases.md#model-selection-matrix) · [Follow the agent workflow](orchestration.md#decision-flow)
 
 | What happened | How I handled it |
 | --- | --- |
 | A delegated command timed out | [Recover the original result before retrying](engineering-cases.md#agent-handoffs) |
-| A phone stayed awake with the screen off | [Separate wake time from battery drain](engineering-cases.md#android-battery-diagnostics) |
+| A phone stayed awake with the screen off | [Compare wake-lock duration and charge loss](engineering-cases.md#android-battery-diagnostics) |
 | A laptop slowed down during a build | [Decide which checks need the machine](engineering-cases.md#build-scheduling) |
 
 ## One feature, two builds
@@ -59,24 +69,11 @@ The second report returns `COVERED` and exit code 0. Swap in `build-42.txt` whil
 
 ## How I work with agents
 
-```mermaid
-flowchart TD
-    A["Owner agrees on the behavior"] --> B["Lead records the scope and assigns work"]
-    B --> C["Builder produces a candidate"]
-    B --> D["Independent reviewer prepares a check"]
-    C --> E["Match the scope, file and observations"]
-    D --> E
-    E --> F{"Reviewer reads the evidence"}
-    F -->|Behavior failed| C
-    F -->|Evidence missing| G["Save progress and request the missing check"]
-    G -->|Resume on the same file| E
-    F -->|Scope changed| A
-    F -->|Covered| H["Owner decides whether to release"]
-```
+[View the decision flow from requirements to release](orchestration.md#decision-flow)
 
 I keep the acceptance list separate from the agent's report. The [checker](demo/skills/check-handoff/scripts/check.py) compares the report's scope digest with the agreed requirements, then matches each observation to the candidate bytes. The [review skill](demo/skills/check-handoff/SKILL.md) asks whether the test conditions actually match the claim.
 
-The diagram shows where parallel work helps. A single reviewer can handle a small change. The [capability catalog and worked handoff](orchestration.md) explain when I split work and what a new session needs to resume it.
+I split work when an independent check can change the decision. A single reviewer can handle a small change. The [capability catalog and worked handoff](orchestration.md) explain when I split work and what a new session needs to resume it.
 
 | Stage | Question I ask | What I want back |
 | --- | --- | --- |
@@ -91,6 +88,6 @@ The [field notes](field-notes.md) show how these questions changed real decision
 
 ## Scope and licensing
 
-The [demo](demo/) contains a standalone skill, a Python checker, tests and synthetic examples. I wrote it for this public walkthrough. My production plugins and project-specific automation stay private.
+The [demo](demo/) contains a standalone skill, a Python checker, three simulations, tests and synthetic examples. I wrote it for this public walkthrough. My production plugins and project-specific automation stay private.
 
 The [MIT license](demo/LICENSE) applies only to files under `demo/`. I reserve the rights to the rest of this repository, including this playbook and the field notes.

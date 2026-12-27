@@ -4,6 +4,32 @@ Suppose a transit app starts showing a blank screen when a saved route cannot re
 
 The answer changes the design, the implementation and the test. A useful review starts there.
 
+## Decision flow
+
+I decide what counts as success before assigning an implementation. A second agent can prepare an independent check in parallel. Both paths meet at the same candidate.
+
+```mermaid
+flowchart TD
+    A[Owner defines acceptance criteria] --> B[Check access and budget]
+    B -->|Approved| C[Select platform and model]
+    B -->|Missing approval| H[Hold for owner]
+    C --> D[Builder prepares candidate]
+    C --> E[Reviewer prepares checks]
+    D -->|Result received| F[Verify revision and behavior]
+    D -->|Timeout| G[Reconcile original attempt]
+    G -->|Matched result| F
+    G -->|Uncertain| H
+    E --> F
+    F -->|Behavior fails| D
+    F -->|Missing evidence| I[Collect missing check]
+    I --> F
+    F -->|Covered| J{Owner approves release?}
+    J -->|Yes| K[Publish and verify]
+    J -->|No| H
+```
+
+Read the [selection matrix](engineering-cases.md#model-selection-matrix) before dispatch. The validation step needs both the candidate and the independent checks. When a result is late, [reconcile the attempt](engineering-cases.md#agent-handoffs) before considering another send. If the scope or budget changes, return to the owner.
+
 ## Capability catalog
 
 These five areas summarize my private plugins. The examples describe what each contributes to a decision. I use only the ones that can change the outcome.

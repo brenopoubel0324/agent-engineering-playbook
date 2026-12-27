@@ -1,4 +1,31 @@
-# Check Handoff
+# Check Handoff and decision simulations
+
+## Decision simulations
+
+Run these commands **inside the demo directory** with Python 3.11 or later. The [script](decisions.py) uses synthetic data. It makes no network requests, starts no jobs and reads no devices.
+
+```sh
+python decisions.py
+python decisions.py recovery
+python decisions.py battery
+python decisions.py capacity --free 36
+python decisions.py capacity --free 38
+python -m unittest discover -s tests -v
+```
+
+| Experiment | What to look for | Change one input |
+| --- | --- | --- |
+| Recovery | The caller times out at tick 5. The original reply arrives at tick 6. Its replay at tick 7 leaves one result. | In a local copy, replace the second reply with different text. The inbox holds the conflict and keeps the first reply. |
+| Battery | Each two-hour interval loses 24 mAh. Both average 12 mA. Energy remains unknown. | In a local copy, replace `Interval(2,` with `Interval(1 if label == 'A' else 2,`. At the same charge loss its average rises to 24 mA. |
+| Capacity | With 36 GiB free the first job waits. At 38 GiB it fits and reserves 8 GiB. | Try 40 GiB to see both a workspace conflict and a device conflict. |
+
+The recovery model assumes one logical operation per task and revision in one process. A simulated timeout keeps that operation pending even if the caller changes the attempt number. Real systems need durable records, authenticated responses and coordination across workers and restarts.
+
+The battery example assumes one uninterrupted discharge interval and one tracked lock. The optional pair of energy readings uses nWh. An absent counter stays unknown. The scheduler models a single wave in input order on one volume. It checks a disk margin and exclusive workspaces and devices. It cannot predict CPU load or enforce a machine-wide reservation.
+
+[Inspect the boundary tests](tests/test_decisions.py) · [Read the cases](../engineering-cases.md)
+
+## Check Handoff
 
 The [skill](skills/check-handoff/SKILL.md) asks an agent to interpret evidence. The [Python checker](skills/check-handoff/scripts/check.py) handles the comparisons that should give the same answer every time.
 
