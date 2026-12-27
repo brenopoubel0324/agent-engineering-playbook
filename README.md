@@ -6,6 +6,14 @@ I build Android tools and conversational agents. When two tasks run in parallel,
 
 [Run the demo](#try-it-in-a-minute) · [Meet the roles](orchestration.md) · [See the agent evaluations](demo/evaluations.md) · [Read the field notes](field-notes.md)
 
+## Three decisions from my projects
+
+| What happened | How I handled it |
+| --- | --- |
+| A delegated command timed out | [Recover the original result before retrying](engineering-cases.md#agent-handoffs) |
+| A phone stayed awake with the screen off | [Separate wake time from battery drain](engineering-cases.md#android-battery-diagnostics) |
+| A laptop slowed down during a build | [Decide which checks need the machine](engineering-cases.md#build-scheduling) |
+
 ## One feature, two builds
 
 Imagine a transit app. We agreed that saved routes must survive an update and open in airplane mode. An agent builds version 42 and hands me two passing observations. One of them came from [build 41](demo/examples/build-41.txt).
