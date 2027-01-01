@@ -1,14 +1,18 @@
 # Agent Engineering Playbook
 
-**Can I hand this build to someone else and tell them what still works?**
+**A reply arrives after a timeout. Should the agent try again?**
 
-I build Android tools and conversational agents. When two tasks run in parallel, one can finish with a passing test while the other produces the build that goes out. The interesting question is whether those test results still describe the file in my hand.
+In the Decision Lab, change the reply and see when a result can be recovered, when a duplicate can be ignored and when a conflict needs review.
 
-[Run the demo](#try-it-in-a-minute) · [Meet the roles](orchestration.md) · [See the agent evaluations](demo/evaluations.md) · [Read the field notes](field-notes.md)
+**[Try the Decision Lab](https://brenopoubel0324.github.io/agent-engineering-playbook/)** · [Python code](https://github.com/brenopoubel0324/agent-engineering-playbook/blob/main/demo/decisions.py) · [Tests](https://github.com/brenopoubel0324/agent-engineering-playbook/blob/main/demo/tests/test_decisions.py)
 
-[Open the interactive Decision lab](https://brenopoubel0324.github.io/agent-engineering-playbook/) · [![Offline tests](https://github.com/brenopoubel0324/agent-engineering-playbook/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/brenopoubel0324/agent-engineering-playbook/actions/workflows/test.yml)
+*Three browser simulations use synthetic data. No account or API key required.*
 
-Try a conflicting reply, change the length of a discharge interval or set free space to zero. Each scenario runs locally in the browser with synthetic data.
+## Can I trust a passing test?
+
+Two tasks run in parallel. One passes its tests while the other produces a newer build. I check which results still apply before handing it over.
+
+[Compare three agent evaluations](https://github.com/brenopoubel0324/agent-engineering-playbook/blob/main/demo/evaluations.md) · [Explore the decision flow](https://github.com/brenopoubel0324/agent-engineering-playbook/blob/main/orchestration.md#decision-flow) · [Read the field notes](https://github.com/brenopoubel0324/agent-engineering-playbook/blob/main/field-notes.md)
 
 ## Run three simulations offline
 
